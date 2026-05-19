@@ -1,0 +1,12 @@
+fastapi
+uvicorn
+python-multipart
+pydantic
+pdfplumber
+PyMuPDF
+easyocr
+pytesseract
+Pillow
+anthropic
+pytest
+httpx

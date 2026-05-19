@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RID System</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #071112;
+      --panel: #0e1d1f;
+      --panel-2: #11282b;
+      --text: #d8fffb;
+      --muted: #86aaa8;
+      --teal: #19e6c1;
+      --amber: #ffb020;
+      --red: #ff5c7a;
+      --green: #52ff9f;
+      --border: #1e4548;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 20% 0%, rgba(25, 230, 193, 0.16), transparent 28rem),
+        linear-gradient(145deg, #041011 0%, #071112 55%, #0b1719 100%);
+      color: var(--text);
+      font-family: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+      min-height: 100vh;
+    }
+    .shell { max-width: 1180px; margin: 0 auto; padding: 32px 18px 56px; }
+    header { display: flex; justify-content: space-between; gap: 18px; align-items: center; margin-bottom: 28px; }
+    h1 { margin: 0; font-size: clamp(28px, 5vw, 58px); letter-spacing: -0.06em; }
+    h2, h3 { margin: 0 0 14px; }
+    p { color: var(--muted); line-height: 1.6; }
+    .badge {
+      border: 1px solid var(--border);
+      background: rgba(25, 230, 193, 0.09);
+      color: var(--teal);
+      padding: 8px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .grid { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 18px; }
+    .panel {
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(17, 40, 43, 0.92), rgba(14, 29, 31, 0.92));
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.22);
+    }
+    label { display: block; color: var(--muted); font-size: 13px; margin: 14px 0 6px; }
+    input {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: #071416;
+      color: var(--text);
+      border-radius: 12px;
+      padding: 13px 14px;
+      font: inherit;
+      outline: none;
+    }
+    input:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(25,230,193,0.12); }
+    .progress { height: 16px; background: #071416; border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+    .bar { height: 100%; width: 0%; transition: width .25s ease, background .25s ease; }
+    .dti-row { display: flex; justify-content: space-between; align-items: center; margin: 16px 0 8px; }
+    .upload {
+      border: 1px dashed var(--teal);
+      background: rgba(25,230,193,0.05);
+      border-radius: 16px;
+      padding: 18px;
+      margin-top: 12px;
+    }
+    button {
+      cursor: pointer;
+      border: 0;
+      border-radius: 14px;
+      padding: 13px 16px;
+      color: #001411;
+      background: var(--teal);
+      font-weight: 800;
+      font-family: inherit;
+      margin-top: 16px;
+    }
+    button.secondary { background: transparent; color: var(--teal); border: 1px solid var(--border); margin-left: 8px; }
+    button:disabled { opacity: .55; cursor: not-allowed; }
+    .status-banner { padding: 18px; border-radius: 18px; border: 1px solid var(--border); margin-bottom: 18px; }
+    .green { color: var(--green); border-color: rgba(82,255,159,.45); background: rgba(82,255,159,.08); }
+    .amber { color: var(--amber); border-color: rgba(255,176,32,.45); background: rgba(255,176,32,.08); }
+    .red { color: var(--red); border-color: rgba(255,92,122,.45); background: rgba(255,92,122,.08); }
+    .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .metric { background: #081719; border: 1px solid var(--border); border-radius: 16px; padding: 14px; }
+    .metric strong { display: block; font-size: 22px; margin-top: 6px; }
+    .scorebar { height: 10px; background: #071416; border-radius: 999px; overflow: hidden; margin: 8px 0; }
+    .scorebar span { display: block; height: 100%; background: var(--teal); }
+    .card { border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-top: 12px; background: rgba(7,20,22,.72); }
+    .trace { max-height: 310px; overflow: auto; font-size: 13px; }
+    .loading { display: grid; place-items: center; min-height: 320px; }
+    .spinner { width: 52px; height: 52px; border-radius: 50%; border: 4px solid rgba(25,230,193,.2); border-top-color: var(--teal); animation: spin 1s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (max-width: 900px) { .grid, .metrics { grid-template-columns: 1fr; } header { align-items: flex-start; flex-direction: column; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div>
+        <h1>RID System</h1>
+        <p>AI-powered undocumented rental income detection and credit analysis.</p>
+      </div>
+      <span class="badge">DTI activation gate: &gt; 60%</span>
+    </header>
+
+    <section id="formScreen" class="grid">
+      <div class="panel">
+        <h2>Borrower Input</h2>
+        <label>Borrower full name</label>
+        <input id="borrowerName" value="Aram Petrosyan" />
+        <label>Documented monthly income (AMD)</label>
+        <input id="income" type="number" value="250000" />
+        <label>Total monthly debt (AMD)</label>
+        <input id="debt" type="number" value="180000" />
+        <div class="dti-row">
+          <span>Current DTI</span>
+          <strong id="dtiValue">72.0%</strong>
+        </div>
+        <div class="progress"><div id="dtiBar" class="bar"></div></div>
+        <p id="gateText"></p>
+        <button id="submitBtn">Run analysis</button>
+        <button id="demoBtn" class="secondary">Load demo data</button>
+      </div>
+
+      <div class="panel">
+        <h2>Document Upload</h2>
+        <p>PDF uploads are required only when documented DTI exceeds 60%.</p>
+        <div id="uploadSection">
+          <div class="upload">
+            <label>Property ownership certificate (PDF)</label>
+            <input id="ownershipFile" type="file" accept="application/pdf,.pdf" />
+          </div>
+          <div class="upload">
+            <label>Bank statement (PDF)</label>
+            <input id="statementFile" type="file" accept="application/pdf,.pdf" />
+          </div>
+        </div>
+        <div id="standardBox" class="card" hidden>
+          DTI is within standard policy. No document upload is required.
+        </div>
+      </div>
+    </section>
+
+    <section id="loadingScreen" class="panel loading" hidden>
+      <div class="spinner"></div>
+      <p id="loadingText">Calculating documented DTI...</p>
+    </section>
+
+    <section id="resultScreen" hidden></section>
+  </main>
+
+  <script>
+    const qs = (id) => document.getElementById(id);
+    const messages = [
+      "Calculating documented DTI...",
+      "Verifying PDF document requirements...",
+      "Extracting ownership certificate text...",
+      "Matching borrower and property owner...",
+      "Parsing bank statement transactions...",
+      "Detecting recurring rental streams...",
+      "Running fraud indicators...",
+      "Building explainable behavioral score..."
+    ];
+    let loadingTimer;
+
+    function dti() {
+      const income = Number(qs("income").value || 0);
+      const debt = Number(qs("debt").value || 0);
+      return income > 0 ? debt / income : 1;
+    }
+
+    function updateDti() {
+      const value = dti();
+      qs("dtiValue").textContent = `${(value * 100).toFixed(1)}%`;
+      const bar = qs("dtiBar");
+      bar.style.width = `${Math.min(value * 100, 100)}%`;
+      bar.style.background = value < 0.4 ? "var(--green)" : value <= 0.6 ? "var(--amber)" : "var(--red)";
+      const active = value > 0.6;
+      qs("uploadSection").hidden = !active;
+      qs("standardBox").hidden = active;
+      qs("gateText").textContent = active
+        ? "RID is activated. Upload both PDFs to continue."
+        : "Standard credit processing applies. Uploads are not required.";
+    }
+
+    ["income", "debt"].forEach((id) => qs(id).addEventListener("input", updateDti));
+    updateDti();
+
+    function startLoading() {
+      qs("formScreen").hidden = true;
+      qs("resultScreen").hidden = true;
+      qs("loadingScreen").hidden = false;
+      let index = 0;
+      qs("loadingText").textContent = messages[index];
+      loadingTimer = setInterval(() => {
+        index = (index + 1) % messages.length;
+        qs("loadingText").textContent = messages[index];
+      }, 950);
+    }
+
+    function stopLoading() {
+      clearInterval(loadingTimer);
+      qs("loadingScreen").hidden = true;
+    }
+
+    function statusClass(status) {
+      if (status === "APPROVED_BLACK_INCOME_DETECTED" || status === "STANDARD_CREDIT_PROCESSING") return "green";
+      if (status === "REVIEW_REQUIRED") return "amber";
+      return "red";
+    }
+
+    function renderResult(result) {
+      stopLoading();
+      const streams = result.rental_streams || [];
+      const fraud = result.fraud_analysis || { risk_score: 0, indicators: [] };
+      const score = result.ai_behavioral_score || { overall_score: 0, features: [] };
+      qs("resultScreen").hidden = false;
+      qs("resultScreen").innerHTML = `
+        <div class="status-banner ${statusClass(result.final_status)}">
+          <h2>${result.final_status}</h2>
+          <p>${result.decision_explanation}</p>
+        </div>
+        <div class="metrics">
+          <div class="metric">DTI before<strong>${(result.original_dti * 100).toFixed(1)}%</strong></div>
+          <div class="metric">DTI after<strong>${result.adjusted_dti == null ? "N/A" : (result.adjusted_dti * 100).toFixed(1) + "%"}</strong></div>
+          <div class="metric">Rental income<strong>${Math.round(result.estimated_total_monthly_income || 0).toLocaleString()} AMD</strong></div>
+          <div class="metric">AI score<strong>${Math.round((score.overall_score || 0) * 100)}%</strong></div>
+        </div>
+        <div class="grid" style="margin-top:18px">
+          <div class="panel">
+            <h3>Property verification</h3>
+            <p>Owner: ${result.ownership_data?.owner_full_name || "N/A"}</p>
+            <p>Address: ${result.ownership_data?.property_address || "N/A"}</p>
+            <p>Identity similarity: ${result.identity_match ? Math.round(result.identity_match.jaccard_similarity * 100) + "%" : "N/A"}</p>
+          </div>
+          <div class="panel">
+            <h3>Key metrics</h3>
+            <p>Streams found: ${streams.length}</p>
+            <p>Fraud risk score: ${fraud.risk_score}</p>
+            <p>Risk segment: ${score.risk_segment || "N/A"}</p>
+          </div>
+        </div>
+        <div class="panel" style="margin-top:18px">
+          <h3>AI behavioral score</h3>
+          ${score.features.map((f) => `
+            <div class="card">
+              <strong>${f.name}: ${Math.round(f.score * 100)}%</strong>
+              <div class="scorebar"><span style="width:${Math.round(f.score * 100)}%"></span></div>
+              <p>${f.reasoning}</p>
+            </div>`).join("") || "<p>No score features available.</p>"}
+        </div>
+        <div class="grid" style="margin-top:18px">
+          <div class="panel">
+            <h3>Rental streams</h3>
+            ${streams.map((s) => `
+              <div class="card">
+                <strong>${s.sender_name}</strong>
+                <p>${s.monthly_amount.toLocaleString()} AMD/month · ${s.months_observed} months · ${s.confidence_label} confidence</p>
+                <p>Keywords: ${(s.keyword_hits || []).join(", ") || "none"}</p>
+              </div>`).join("") || "<p>No qualifying stream detected.</p>"}
+          </div>
+          <div class="panel">
+            <h3>Fraud indicators</h3>
+            ${fraud.indicators.map((i) => `<div class="card"><strong>${i.code}</strong><p>${i.severity} · ${i.description}</p></div>`).join("") || "<p>No fraud indicators detected.</p>"}
+          </div>
+        </div>
+        <div class="panel" style="margin-top:18px">
+          <h3>Processing trace</h3>
+          <div class="trace">${(result.processing_steps || []).map((s, i) => `<p>${i + 1}. [${s.phase}/${s.status}] ${s.message}</p>`).join("")}</div>
+          <button id="resetBtn">New analysis</button>
+        </div>
+      `;
+      qs("resetBtn").addEventListener("click", () => {
+        qs("resultScreen").hidden = true;
+        qs("formScreen").hidden = false;
+      });
+    }
+
+    async function submitAnalysis() {
+      startLoading();
+      const form = new FormData();
+      form.append("borrower_name", qs("borrowerName").value);
+      form.append("documented_monthly_income", qs("income").value);
+      form.append("total_monthly_debt", qs("debt").value);
+      if (dti() > 0.6) {
+        if (!qs("ownershipFile").files[0] || !qs("statementFile").files[0]) {
+          stopLoading();
+          alert("Please upload both required PDF files.");
+          qs("formScreen").hidden = false;
+          return;
+        }
+        form.append("ownership_certificate", qs("ownershipFile").files[0]);
+        form.append("bank_statement", qs("statementFile").files[0]);
+      }
+      try {
+        const response = await fetch("http://localhost:8000/api/v1/analyze", { method: "POST", body: form });
+        if (!response.ok) throw new Error(await response.text());
+        renderResult(await response.json());
+      } catch (error) {
+        stopLoading();
+        qs("formScreen").hidden = false;
+        alert(`Analysis failed: ${error.message}`);
+      }
+    }
+
+    function demoResult() {
+      startLoading();
+      setTimeout(() => renderResult({
+        case_id: "RID-DEMO-0001",
+        final_status: "APPROVED_BLACK_INCOME_DETECTED",
+        original_dti: 0.72,
+        adjusted_dti: 0.4615,
+        documented_monthly_income: 250000,
+        estimated_total_monthly_income: 140000,
+        total_monthly_debt: 180000,
+        decision_explanation: "Stable undocumented rental income was detected and DTI was recalculated.",
+        ownership_data: { owner_full_name: "Aram Petrosyan", property_address: "Yerevan, Komitas Ave. 22", property_type: "apartment", ownership_confirmed: true },
+        identity_match: { jaccard_similarity: 1 },
+        rental_streams: [{
+          sender_name: "Narek Sargsyan",
+          monthly_amount: 140000,
+          months_observed: 8,
+          confidence_label: "High",
+          keyword_hits: ["rent", "բնակարան"]
+        }],
+        fraud_analysis: { risk_score: 0.1, indicators: [{ code: "ROUND_AMOUNTS", severity: "low", description: "Some rental payments are rounded amounts." }] },
+        ai_behavioral_score: {
+          overall_score: 0.79,
+          risk_segment: "low",
+          features: [
+            { name: "Income stability", score: 0.93, reasoning: "Monthly rental amounts vary by less than 10%." },
+            { name: "Rental predictability", score: 0.78, reasoning: "Payments arrive near the same day over 8 months." },
+            { name: "Transaction consistency", score: 0.90, reasoning: "Bank transfers and rental keywords support the stream." },
+            { name: "Payment discipline", score: 0.73, reasoning: "Regularity and tenure indicate disciplined payment behavior." }
+          ]
+        },
+        processing_steps: messages.map((message, index) => ({ phase: `phase_${index + 1}`, status: "completed", message }))
+      }), 1200);
+    }
+
+    qs("submitBtn").addEventListener("click", submitAnalysis);
+    qs("demoBtn").addEventListener("click", demoResult);
+  </script>
+</body>
+</html>

@@ -65,6 +65,8 @@ tests/                        Focused automated tests
 
 ## Installation
 
+For a short beginner-friendly guide, see [`RUNNING.md`](RUNNING.md).
+
 System packages:
 
 ```bash
@@ -86,13 +88,22 @@ Run the backend:
 uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 ```
 
-Open the frontend fallback:
+Run the React frontend:
 
 ```bash
-python -m http.server 5173 -d frontend
+cd frontend
+npm install
+npm run dev
 ```
 
 Then visit `http://localhost:5173`.
+
+Shortcut scripts are also available:
+
+```bash
+bash scripts/run_backend.sh
+bash scripts/run_frontend.sh
+```
 
 ## API
 

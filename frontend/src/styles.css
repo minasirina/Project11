@@ -31,11 +31,14 @@ p { color: var(--muted); line-height: 1.6; }
   border-radius: 22px;
   padding: 22px;
 }
+.panel { margin-top: 18px; }
 .card, .metric { border-radius: 16px; padding: 14px; margin-top: 12px; }
 label { display: block; color: var(--muted); font-size: 13px; margin: 14px 0 6px; }
 input { width: 100%; border: 1px solid var(--border); background: #071416; color: var(--text); border-radius: 12px; padding: 13px 14px; font: inherit; }
 button { cursor: pointer; border: 0; border-radius: 14px; padding: 13px 16px; color: #001411; background: var(--teal); font-weight: 800; font-family: inherit; margin-top: 16px; }
 button.secondary { background: transparent; color: var(--teal); border: 1px solid var(--border); margin-left: 8px; }
+.upload { border: 1px dashed var(--teal); background: rgba(25,230,193,0.05); border-radius: 16px; padding: 16px; margin-top: 12px; }
+.error { color: var(--red); border: 1px solid rgba(255,92,122,.45); background: rgba(255,92,122,.08); border-radius: 14px; padding: 12px; margin-top: 14px; }
 .progress, .scorebar { height: 16px; background: #071416; border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
 .bar, .scorebar span { display: block; height: 100%; }
 .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
@@ -45,6 +48,7 @@ button.secondary { background: transparent; color: var(--teal); border: 1px soli
 .amber { color: var(--amber); border-color: rgba(255,176,32,.45); background: rgba(255,176,32,.08); }
 .red { color: var(--red); border-color: rgba(255,92,122,.45); background: rgba(255,92,122,.08); }
 .scorebar span { background: var(--teal); }
+.trace { max-height: 300px; overflow: auto; font-size: 13px; }
 .loading { display: grid; place-items: center; min-height: 320px; }
 .spinner { width: 52px; height: 52px; border-radius: 50%; border: 4px solid rgba(25,230,193,.2); border-top-color: var(--teal); animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
